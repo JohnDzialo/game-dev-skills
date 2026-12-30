@@ -1,0 +1,35 @@
+{
+  "description": "Scene work without needs-unity is a warning, not an error.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-07",
+        "title": "Card M1-07",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scenes/Sandbox.unity"
+        ],
+        "tests": [
+          "M1-07 tests"
+        ],
+        "acceptance": [
+          "M1-07 works"
+        ],
+        "depends_on": [],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": true
+  },
+  "contains": {
+    "warnings": [
+      "needs-unity"
+    ]
+  }
+}

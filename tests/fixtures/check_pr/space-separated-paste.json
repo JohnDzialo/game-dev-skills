@@ -1,0 +1,14 @@
+{
+  "description": "Numstat pasted with spaces instead of tabs still parses.",
+  "input": {
+    "numstat": "10 2 Assets/_Project/Scripts/Physics/A.cs\n",
+    "files": [
+      "Assets/_Project/Scripts/Physics/",
+      "Assets/_Project/Tests/EditMode/"
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "changed_lines": 12
+  }
+}

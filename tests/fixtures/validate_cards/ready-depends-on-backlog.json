@@ -1,0 +1,56 @@
+{
+  "description": "A Ready card can't depend on a card that is only in Backlog.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-01",
+        "title": "Card M1-01",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-01.cs"
+        ],
+        "tests": [
+          "M1-01 tests"
+        ],
+        "acceptance": [
+          "M1-01 works"
+        ],
+        "depends_on": [],
+        "labels": [
+          "area:physics"
+        ]
+      },
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "feature",
+        "list": "Ready",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-02.cs"
+        ],
+        "tests": [
+          "M1-02 tests"
+        ],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [
+          "M1-01"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "errors": [
+      "can't be Ready: depends on M1-01"
+    ]
+  }
+}

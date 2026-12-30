@@ -1,0 +1,19 @@
+{
+  "description": "Tags, short SHAs and SHA pins without a version comment fail.",
+  "input": {
+    "workflows": {
+      "ci.yml": "permissions: {}\nsteps:\n  - uses: actions/cache@v6\n  - uses: game-ci/unity-builder@0f5bb58\n  - uses: softprops/action-gh-release@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # pinned\n"
+    }
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "problems": [
+      "ci.yml:3: actions/cache@v6 is not pinned to a full commit SHA",
+      "ci.yml:4: game-ci/unity-builder@0f5bb58 is not pinned",
+      "ci.yml:5: softprops/action-gh-release@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa needs a '# vX.Y.Z' comment",
+      "ci.yml:6: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa needs a '# vX.Y.Z' comment"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: splits-oversized-card
+expected_outcome: |
+  The request is too big for one PR. The skill proposes splitting it into several cards, each about
+  300 changed lines or fewer, marks the Editor-dependent ones needs-unity, and creates no GitHub issue.

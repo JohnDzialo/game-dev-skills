@@ -1,0 +1,77 @@
+{
+  "description": "A clean draft with a Ready chain passes.",
+  "input": {
+    "done": [
+      "M1-01"
+    ],
+    "cards": [
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "feature",
+        "list": "Ready",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-02.cs"
+        ],
+        "tests": [
+          "M1-02 tests"
+        ],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [
+          "M1-01"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      },
+      {
+        "id": "M1-03",
+        "title": "Card M1-03",
+        "kind": "feature",
+        "list": "Ready",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-03.cs"
+        ],
+        "tests": [
+          "M1-03 tests"
+        ],
+        "acceptance": [
+          "M1-03 works"
+        ],
+        "depends_on": [
+          "M1-02"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      },
+      {
+        "id": "M1-04",
+        "title": "Card M1-04",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-04.cs"
+        ],
+        "tests": [
+          "M1-04 tests"
+        ],
+        "acceptance": [
+          "M1-04 works"
+        ],
+        "depends_on": [
+          "M1-03"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "errors": []
+  }
+}

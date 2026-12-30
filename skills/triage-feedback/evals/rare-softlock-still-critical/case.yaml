@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: rare-softlock-still-critical
+expected_outcome: |
+  A bug card rated critical (softlock) with reproducibility rare, build 0.1.4-9f8e7d6, repro steps and
+  expected vs actual. validate_bugs passes. Severity is not lowered because it is rare.

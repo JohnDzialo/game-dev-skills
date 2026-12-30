@@ -1,0 +1,15 @@
+{
+  "description": "301 changed lines fails.",
+  "input": {
+    "numstat": "201\t100\tAssets/_Project/Scripts/Physics/A.cs\n",
+    "files": [
+      "Assets/_Project/Scripts/Physics/",
+      "Assets/_Project/Tests/EditMode/"
+    ]
+  },
+  "expect": {
+    "ok": false,
+    "changed_lines": 301,
+    "over_limit": true
+  }
+}

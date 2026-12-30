@@ -1,0 +1,29 @@
+{
+  "description": "A bug without a build ID can't be matched to code.",
+  "input": {
+    "cards": [
+      {
+        "kind": "bug",
+        "title": "Crash on reset at max warp",
+        "tester_words": "game crashed when I set time warp to max and then reset",
+        "build": "",
+        "repro": [
+          "Set time warp to max",
+          "Press reset"
+        ],
+        "expected": "Simulation resets",
+        "actual": "Game crashes",
+        "severity": "critical",
+        "reproducibility": "always"
+      }
+    ]
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "errors": [
+      "build ID"
+    ]
+  }
+}

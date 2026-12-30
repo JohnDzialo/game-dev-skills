@@ -1,0 +1,14 @@
+{
+  "description": "300 changed lines is allowed.",
+  "input": {
+    "numstat": "200\t100\tAssets/_Project/Scripts/Physics/A.cs\n",
+    "files": [
+      "Assets/_Project/Scripts/Physics/",
+      "Assets/_Project/Tests/EditMode/"
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "changed_lines": 300
+  }
+}

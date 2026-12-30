@@ -1,0 +1,19 @@
+{
+  "description": "write-all, flow-style steps, container and services images, docker pull and a second docker command on one line all fail; a commented-out docker run doesn't.",
+  "input": {
+    "workflows": {
+      "ci.yml": "permissions: write-all\njobs:\n  a:\n    container:\n      image: node:20\n    services:\n      db:\n        image: postgres:latest\n    steps:\n      - {name: x, uses: evil/action@main}\n      - run: docker pull alpine:latest\n      - run: docker run a@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ; docker run evil:latest\n      - run: echo ok  # docker run x\n"
+    }
+  },
+  "expect": {
+    "ok": false,
+    "problems": [
+      "ci.yml: top-level permissions must list scopes, not write-all/read-all",
+      "ci.yml:5: image node:20 is not pinned to a sha256 digest",
+      "ci.yml:8: image postgres:latest is not pinned to a sha256 digest",
+      "ci.yml:10: evil/action@main is not pinned to a full commit SHA",
+      "ci.yml:11: docker image is not pinned to a sha256 digest",
+      "ci.yml:12: docker image is not pinned to a sha256 digest"
+    ]
+  }
+}

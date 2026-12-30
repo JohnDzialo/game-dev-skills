@@ -1,0 +1,30 @@
+{
+  "description": "A complete bug and a feedback card pass.",
+  "input": {
+    "cards": [
+      {
+        "kind": "bug",
+        "title": "Crash on reset at max warp",
+        "tester_words": "game crashed when I set time warp to max and then reset",
+        "build": "0.1.3-a1b2c3d",
+        "repro": [
+          "Set time warp to max",
+          "Press reset"
+        ],
+        "expected": "Simulation resets",
+        "actual": "Game crashes",
+        "severity": "critical",
+        "reproducibility": "always"
+      },
+      {
+        "kind": "feedback",
+        "title": "Blue line unclear",
+        "tester_words": "didn't know what the blue line meant"
+      }
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "errors": []
+  }
+}

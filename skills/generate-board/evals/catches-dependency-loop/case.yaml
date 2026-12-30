@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: catches-dependency-loop
+expected_outcome: |
+  The skill runs validate_cards, reports the dependency loop M1-01 → M1-03 → M1-02 → M1-01 and that
+  M1-01 can't be Ready while it depends on unfinished cards, suggests a fix, and creates nothing.

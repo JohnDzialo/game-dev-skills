@@ -1,0 +1,32 @@
+{
+  "description": "Feature cards need files and tests.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [],
+        "tests": [],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "errors": [
+      "list the files",
+      "list the tests"
+    ]
+  }
+}

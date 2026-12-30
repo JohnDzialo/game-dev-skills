@@ -1,0 +1,16 @@
+{
+  "description": "A small change inside scope passes; .meta lines aren't counted.",
+  "input": {
+    "numstat": "120\t4\tAssets/_Project/Scripts/Physics/Simulation.cs\n60\t0\tAssets/_Project/Tests/EditMode/SimulationTests.cs\n11\t0\tAssets/_Project/Scripts/Physics/Simulation.cs.meta\n",
+    "files": [
+      "Assets/_Project/Scripts/Physics/",
+      "Assets/_Project/Tests/EditMode/"
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "changed_lines": 184,
+    "over_limit": false,
+    "out_of_scope": []
+  }
+}

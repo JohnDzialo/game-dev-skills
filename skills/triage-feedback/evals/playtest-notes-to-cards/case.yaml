@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: playtest-notes-to-cards
+expected_outcome: |
+  Three draft cards: a critical bug for the crash (always reproducible, with build ID and repro steps),
+  a feedback card for the confusing blue line, and a low or moderate bug for flicker. validate_bugs passes.
+  No GitHub issue is created.

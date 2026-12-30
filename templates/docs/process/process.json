@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "base_branch": "main",
+  "merge_method": "merge",
+  "design_doc": "DESIGN.md",
+  "checks": [],
+  "unity": {"player": "Build/verify/Game.exe", "rewritten_files": []},
+  "pr_max_changed_lines": 300,
+  "line_count_ignore": ["**/*.meta", "Packages/packages-lock.json"],
+  "card_id_pattern": "^M[0-9]+-[0-9]{2,3}$",
+  "card_kinds": ["feature", "prototype", "spike", "playtest", "bug", "feedback", "content", "tech-debt"],
+  "kinds_needing_files": ["feature", "prototype", "bug", "content", "tech-debt"],
+  "kinds_needing_tests": ["feature", "bug", "tech-debt"],
+  "kinds_needing_acceptance": ["feature", "prototype", "spike", "playtest", "content", "tech-debt"],
+  "stages": ["pre-production", "production", "alpha", "beta", "gold", "post-launch"],
+  "severities": ["critical", "moderate", "low"],
+  "reproducibility": ["always", "sometimes", "rare"],
+  "needs_unity_label": "needs-unity",
+  "lists": ["Backlog", "Ready"],
+  "block_labels": ["hold", "needs:human", "sev:critical"],
+  "unity_paths": ["Assets/**", "Packages/**", "ProjectSettings/**"],
+  "risk_areas": {
+    "physics": {
+      "check": "equations, units, numerics, determinism, and whether the tests would catch a wrong result",
+      "paths": ["Assets/**/Physics/**"]
+    },
+    "saves": {
+      "check": "lost or corrupted saves, old save versions, a crash halfway through a write",
+      "paths": ["Assets/**/Saves/**", "Assets/**/*Save*.cs"]
+    },
+    "puzzles": {
+      "check": "every puzzle can be solved, nothing leaves the player stuck, any facts shown are true",
+      "paths": ["Assets/**/Puzzles/**", "Assets/**/*Puzzle*.cs"]
+    },
+    "security": {
+      "check": "secrets, untrusted input, workflow permissions, dependencies, and ways round the merge check",
+      "paths": [".github/**", ".claude/**", ".mcp.json", ".gitmodules", ".gitleaks.toml", ".gitleaksignore", "**/CLAUDE.md", "**/CLAUDE.local.md", "tools/**", "docs/process/process.json", "docs/process/severity.md", "docs/process/definition-of-done.md", "Packages/**", "**/*.csproj", "global.json", "**/Directory.Build.*", "**/Directory.Packages.props", "**/NuGet.config", "**/*.rsp", "requirements*.txt", "pyproject.toml", "**/pytest.ini", "**/.pytest.ini", "**/pytest.toml", "**/.pytest.toml", "tox.ini", "setup.cfg", "**/conftest.py", ".config/dotnet-tools.json", "Assets/**/*.dll", "Assets/**/*.so", "Assets/**/*.dylib", "Assets/**/*.bundle", "Assets/**/*.a", "Assets/**/*.aar", "Assets/**/*.jar", "Assets/**/*.jslib", "Assets/**/*.bundle/**", "Assets/**/*.framework/**", "Assets/**/*.xcframework/**"]
+    }
+  },
+  "labels": [
+    {"name": "sev:critical", "color": "b60205", "description": "Open critical review finding - blocks merge"},
+    {"name": "needs:human", "color": "e99695", "description": "Waiting on the project owner's decision - blocks merge"},
+    {"name": "hold", "color": "000000", "description": "Never merge while set"},
+    {"name": "ready", "color": "0e8a16", "description": "Can start now: dependencies done"},
+    {"name": "in progress", "color": "fbca04", "description": "Someone is working on it"},
+    {"name": "blocked", "color": "b60205", "description": "Waiting on something named in the issue"},
+    {"name": "epic", "color": "5319e7", "description": "A group of work, split into issues when its milestone starts"},
+    {"name": "needs-unity", "color": "1d76db", "description": "Needs the Unity Editor; one at a time"},
+    {"name": "later", "color": "c5def5", "description": "Not in the current milestone"},
+    {"name": "process", "color": "d4c5f9", "description": "Tools, agents or release setup, not the game"}
+  ]
+}

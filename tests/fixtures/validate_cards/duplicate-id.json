@@ -1,0 +1,54 @@
+{
+  "description": "Card IDs are unique.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-02.cs"
+        ],
+        "tests": [
+          "M1-02 tests"
+        ],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [],
+        "labels": [
+          "area:physics"
+        ]
+      },
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-02.cs"
+        ],
+        "tests": [
+          "M1-02 tests"
+        ],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "errors": [
+      "duplicate card ID"
+    ]
+  }
+}
