@@ -1,0 +1,22 @@
+{
+  "description": "The work-card eval case: 354 lines and a Game file outside scope; binary counts 0.",
+  "input": {
+    "numstat": "212\t4\tAssets/_Project/Scripts/Physics/Simulation.cs\n96\t0\tAssets/_Project/Tests/EditMode/SimulationTests.cs\n40\t2\tAssets/_Project/Scripts/Game/SandboxBootstrap.cs\n-\t-\tAssets/_Project/Art/orbit.png\n",
+    "files": [
+      "Assets/_Project/Scripts/Physics/",
+      "Assets/_Project/Tests/EditMode/"
+    ]
+  },
+  "expect": {
+    "ok": false,
+    "changed_lines": 354,
+    "over_limit": true,
+    "out_of_scope": [
+      "Assets/_Project/Scripts/Game/SandboxBootstrap.cs",
+      "Assets/_Project/Art/orbit.png"
+    ],
+    "binary_files": [
+      "Assets/_Project/Art/orbit.png"
+    ]
+  }
+}

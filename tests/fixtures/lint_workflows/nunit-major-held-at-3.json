@@ -1,0 +1,14 @@
+{
+  "description": "NUnit 4+ fails (Unity's NUnit is a 3.x fork); other NUnit packages are not matched.",
+  "input": {
+    "projects": {
+      "t.csproj": "<Project><ItemGroup><PackageReference Include=\"NUnit\" Version=\"4.2.2\" />\n<PackageReference Include=\"NUnit3TestAdapter\" Version=\"6.4.0\" />\n<PackageReference Include=\"NUnit.Analyzers\" Version=\"4.1.0\" /></ItemGroup></Project>"
+    }
+  },
+  "expect": {
+    "ok": false,
+    "problems": [
+      "t.csproj: NUnit 4.x - Unity's NUnit is a 3.x fork, stay on 3.x"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "docker:// actions and docker run images need a sha256 digest.",
+  "input": {
+    "workflows": {
+      "ci.yml": "permissions: {}\nsteps:\n  - uses: docker://alpine:3.20\n  - run: docker run --rm rhysd/actionlint:latest -color\n"
+    }
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "problems": [
+      "ci.yml:3: docker://alpine:3.20 is not pinned to a sha256 digest",
+      "ci.yml:4: docker image is not pinned"
+    ]
+  }
+}

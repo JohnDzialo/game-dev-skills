@@ -1,0 +1,16 @@
+{
+  "description": "Job-level permissions alone don't count: the workflow needs a top-level block.",
+  "input": {
+    "workflows": {
+      "ci.yml": "on: push\njobs:\n  a:\n    permissions:\n      contents: read\n"
+    }
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "problems": [
+      "ci.yml: no top-level 'permissions:' block"
+    ]
+  }
+}

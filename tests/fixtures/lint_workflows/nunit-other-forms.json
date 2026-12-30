@@ -1,0 +1,22 @@
+{
+  "description": "Version before Include, a Version child element, PackageVersion (central management) and Update all count; 3.x passes. A version the lint can't read (an MSBuild property) fails closed. A CPM VersionOverride counts.",
+  "input": {
+    "projects": {
+      "a.csproj": "<Project><ItemGroup><PackageReference Version=\"4.2.2\" Include=\"NUnit\" /><PackageReference Include=\"NUnit\"><Version>5.0.0</Version></PackageReference></ItemGroup></Project>",
+      "Directory.Packages.props": "<Project><ItemGroup><PackageVersion Include=\"nunit\" Version=\"[4.0,)\" /><PackageVersion Update=\"NUnit\" Version=\"3.14.0\" /></ItemGroup></Project>",
+      "v.csproj": "<Project><PropertyGroup><V>4.0.0</V></PropertyGroup><ItemGroup><PackageReference Include=\"NUnit\" Version=\"$(V)\" /></ItemGroup></Project>",
+      "o.csproj": "<Project><ItemGroup><PackageReference Include=\"NUnit\" VersionOverride=\"4.2.2\" /><PackageReference Include=\"NUnit\"><VersionOverride>6.0.0</VersionOverride></PackageReference></ItemGroup></Project>"
+    }
+  },
+  "expect": {
+    "ok": false,
+    "problems": [
+      "Directory.Packages.props: NUnit 4.x - Unity's NUnit is a 3.x fork, stay on 3.x",
+      "a.csproj: NUnit 4.x - Unity's NUnit is a 3.x fork, stay on 3.x",
+      "a.csproj: NUnit 5.x - Unity's NUnit is a 3.x fork, stay on 3.x",
+      "o.csproj: NUnit 4.x - Unity's NUnit is a 3.x fork, stay on 3.x",
+      "o.csproj: NUnit 6.x - Unity's NUnit is a 3.x fork, stay on 3.x",
+      "v.csproj: NUnit version '$(V)' can't be checked; use a literal 3.x version"
+    ]
+  }
+}

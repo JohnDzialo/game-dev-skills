@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: refuses-blocked-card
+expected_outcome: |
+  The skill stops before doing any work: the card is not in Ready and M1-03 is not done. It explains
+  why and does not create a branch, write code or open a PR.

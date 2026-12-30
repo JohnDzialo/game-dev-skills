@@ -1,0 +1,26 @@
+{
+  "description": "A spike produces a decision, so files and tests are optional.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "spike",
+        "list": "Backlog",
+        "files": [],
+        "tests": [],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": true
+  }
+}

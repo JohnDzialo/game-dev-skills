@@ -1,0 +1,18 @@
+{
+  "description": "The container shorthand, a flow-style container, docker container/image subcommands and a quoted '#' don't hide images; a digest-pinned shorthand passes.",
+  "input": {
+    "workflows": {
+      "ci.yml": "permissions: {}\njobs:\n  a:\n    container: node:20\n  b:\n    container: {image: node:20}\n  c:\n    container: node@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n    steps:\n      - run: docker container run evil:latest\n      - run: docker image pull evil:1\n      - run: echo \"x #y\"; docker run evil:latest\n"
+    }
+  },
+  "expect": {
+    "ok": false,
+    "problems": [
+      "ci.yml:4: image node:20 is not pinned to a sha256 digest",
+      "ci.yml:6: image node:20 is not pinned to a sha256 digest",
+      "ci.yml:10: docker image is not pinned to a sha256 digest",
+      "ci.yml:11: docker image is not pinned to a sha256 digest",
+      "ci.yml:12: docker image is not pinned to a sha256 digest"
+    ]
+  }
+}

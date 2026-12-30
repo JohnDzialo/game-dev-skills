@@ -1,0 +1,12 @@
+{
+  "name": "game-dev-skills",
+  "description": "Claude Code skills and agents for making games.",
+  "owner": { "name": "JohnDzialo", "url": "https://github.com/JohnDzialo" },
+  "plugins": [
+    {
+      "name": "gamedev",
+      "source": "./",
+      "description": "Plan, build, review and merge a Unity game with five agents and six skills."
+    }
+  ]
+}

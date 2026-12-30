@@ -1,0 +1,30 @@
+---
+name: work-card
+description: Takes one of the game's GitHub issues, implements it with its critical tests on its own branch, runs the local checks and opens a small pull request that closes the issue. Use this whenever the user asks to work, pick up, start or implement an issue, card, ticket or task (e.g. "do M1-08"), and whenever dev-loop gives an issue to a builder agent.
+compatibility: Runs in a project set up with /gamedev:setup. Needs Python 3.11 or newer as `python`, git and an authenticated GitHub CLI (gh); needs-unity issues also need Unity.
+---
+
+# Work one issue
+
+Input: an ID like `M1-08` or an issue number. Find it with `gh issue list --search "M1-08 in:title"`; read it with
+`gh issue view <n> --comments`. Done means `docs/process/definition-of-done.md`. If `docs/process/process.json` is missing,
+run `/gamedev:setup` first. `main` below means the project's `base_branch` from that file.
+
+1. **Check it can start.** Every issue it depends on is closed. If not, stop and say why.
+   Set the label `in progress` and remove `ready`.
+2. **Branch.** `git fetch origin && git switch -c card/<id>-<slug> origin/main`, in the worktree you were started in.
+3. **Build it.** Stay within the files the issue lists: another agent may be working next to you. Report bugs you find
+   elsewhere; don't fix them. If it needs a decision the design doc leaves open, a package or a project setting, finish the rest
+   and report the question with your recommendation.
+4. **Test what matters.** A few critical tests, normally no more test code than game code. If a spec says `qa` writes the tests, leave them.
+5. **Check.** `python "${CLAUDE_PLUGIN_ROOT}/scripts/verify.py" --fast` while working, `--full` before the push. For `needs-unity` issues also
+   `python "${CLAUDE_PLUGIN_ROOT}/scripts/verify.py" --full --unity` (a few minutes; close the Editor of this checkout).
+   Size: `git diff --numstat origin/main | python "${CLAUDE_PLUGIN_ROOT}/skills/work-card/scripts/check_pr.py" - --files <the issue's files>`. If it is
+   over the limit or out of scope, split it, or say in the PR why it can't be.
+6. **Two tries.** If the same check still fails after two fixes, stop and report in five lines: what fails, the cause as far as you
+   know, what you tried, what you need. Never loosen or skip a test to get past it.
+7. **Open the PR.** Commit as `<id>: <what it does>`, push, then `gh pr create --base main --title "[<id>] <title>" --body-file <file>`
+   following `.github/pull_request_template.md`, with `Closes #<n>`.
+
+Builder agents stop here: don't review, merge or label the PR. Report the PR, its head SHA, each check with its real result, and what
+you didn't do or couldn't verify.

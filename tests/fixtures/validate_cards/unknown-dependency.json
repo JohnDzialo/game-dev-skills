@@ -1,0 +1,37 @@
+{
+  "description": "Dependencies must exist in the draft or be Done.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-02.cs"
+        ],
+        "tests": [
+          "M1-02 tests"
+        ],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [
+          "M1-09"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "errors": [
+      "depends on M1-09, which is neither in this draft nor Done"
+    ]
+  }
+}

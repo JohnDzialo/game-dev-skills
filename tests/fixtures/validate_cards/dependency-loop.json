@@ -1,0 +1,79 @@
+{
+  "description": "A three-card loop is reported once.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-01",
+        "title": "Card M1-01",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-01.cs"
+        ],
+        "tests": [
+          "M1-01 tests"
+        ],
+        "acceptance": [
+          "M1-01 works"
+        ],
+        "depends_on": [
+          "M1-03"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      },
+      {
+        "id": "M1-02",
+        "title": "Card M1-02",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-02.cs"
+        ],
+        "tests": [
+          "M1-02 tests"
+        ],
+        "acceptance": [
+          "M1-02 works"
+        ],
+        "depends_on": [
+          "M1-01"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      },
+      {
+        "id": "M1-03",
+        "title": "Card M1-03",
+        "kind": "feature",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-03.cs"
+        ],
+        "tests": [
+          "M1-03 tests"
+        ],
+        "acceptance": [
+          "M1-03 works"
+        ],
+        "depends_on": [
+          "M1-02"
+        ],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "errors": [
+      "dependency loop"
+    ]
+  }
+}

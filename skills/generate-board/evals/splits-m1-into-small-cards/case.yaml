@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: splits-m1-into-small-cards
+expected_outcome: |
+  A draft of M1 cards is shown and no GitHub issue is created. The draft was checked with the
+  validate_cards script and passes. Cards are small, list their files, tests and dependencies,
+  and include an M1 gate card.

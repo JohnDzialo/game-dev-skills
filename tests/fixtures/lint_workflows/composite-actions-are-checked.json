@@ -1,0 +1,17 @@
+{
+  "description": "Local composite actions are scanned for unpinned actions (no permissions block needed there); digest-pinned images pass.",
+  "input": {
+    "workflows": {
+      "ci.yml": "permissions: {}\njobs:\n  a:\n    container:\n      image: node@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
+    },
+    "actions": {
+      ".github/actions/x/action.yml": "runs:\n  using: composite\n  steps:\n    - uses: actions/cache@v6\n"
+    }
+  },
+  "expect": {
+    "ok": false,
+    "problems": [
+      ".github/actions/x/action.yml:4: actions/cache@v6 is not pinned to a full commit SHA"
+    ]
+  }
+}

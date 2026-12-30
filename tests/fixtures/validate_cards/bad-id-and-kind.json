@@ -1,0 +1,36 @@
+{
+  "description": "IDs follow M<n>-NN and kinds come from process.json.",
+  "input": {
+    "done": [],
+    "cards": [
+      {
+        "id": "M1-3",
+        "title": "Card M1-3",
+        "kind": "epic",
+        "list": "Backlog",
+        "files": [
+          "Assets/_Project/Scripts/Physics/M1-3.cs"
+        ],
+        "tests": [
+          "M1-3 tests"
+        ],
+        "acceptance": [
+          "M1-3 works"
+        ],
+        "depends_on": [],
+        "labels": [
+          "area:physics"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "ok": false
+  },
+  "contains": {
+    "errors": [
+      "ID must match",
+      "kind 'epic' is not one of"
+    ]
+  }
+}

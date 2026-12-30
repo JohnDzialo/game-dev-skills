@@ -1,0 +1,13 @@
+{
+  "description": "Generated lock files don't count toward the limit but are still scope-checked.",
+  "input": {
+    "numstat": "900\t0\tPackages/packages-lock.json\n",
+    "files": [
+      "Packages/"
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "changed_lines": 0
+  }
+}
