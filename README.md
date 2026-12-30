@@ -47,6 +47,14 @@ claude plugin install gamedev@game-dev-skills
 
 Then open Claude Code in your game's repository and run `/gamedev:setup`.
 
+To update later, run these and restart Claude Code. What changed is in the
+[releases](https://github.com/JohnDzialo/game-dev-skills/releases).
+
+```
+claude plugin marketplace update game-dev-skills
+claude plugin update gamedev@game-dev-skills
+```
+
 ## Skills
 
 | Skill | What it does |

@@ -56,6 +56,23 @@ def test_unity_checks_keep_edits_made_meanwhile(tmp_path, capsys) -> None:
     assert "work.cs" in capsys.readouterr().out
 
 
+def test_unity_checks_put_back_a_file_with_only_new_line_endings(tmp_path) -> None:
+    def git(*command: str) -> str:
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *command], cwd=tmp_path, check=True,
+                              capture_output=True, text=True).stdout
+
+    setting = tmp_path / "Settings.asset"
+    setting.write_bytes(b"a\r\nb\r\n")
+    git("init", "-q")
+    git("config", "core.autocrlf", "true")
+    git("add", ".")
+    git("commit", "-qm", "x")
+    setting.write_bytes(b"a\nb\n")
+    assert "Settings.asset" in git("status", "--porcelain")
+    unity_checks.restore(tmp_path, unity_checks.dirty(tmp_path), {"Settings.asset", "NotInThisProject.asset"})
+    assert git("status", "--porcelain") == ""
+
+
 def test_only_one_merge_check_at_a_time(tmp_path) -> None:
     held = merge_check.take_lock(tmp_path / "lock")
     with pytest.raises(RuntimeError, match="another merge check"):

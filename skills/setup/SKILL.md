@@ -18,7 +18,7 @@ Work at the root of the game's git repository. Change nothing outside it.
    | `merge_method` | `merge`, `squash` or `rebase` |
    | `design_doc` | The file with the game's design. If there is none, offer to start one: `generate-board` plans from it |
    | `checks` | The project's own checks: `{"name": "tests", "paths": ["Assets/**"], "commands": [["dotnet", "test"]], "timeout": 600}`. `--fast` runs one when a changed file matches `paths`. Secrets, workflow and `.meta` checks are built in |
-   | `unity` | `player`: where the test build goes, inside `Build/`. `rewritten_files`: settings files Unity rewrites on every run |
+   | `unity` | `player`: where the test build goes, inside `Build/`. `rewritten_files`: settings files Unity rewrites on every run; add any others `git status` shows after `verify.py --full --unity` |
    | `risk_areas` | Paths that need a second, independent review. Point them at the real folders |
 
 4. **Offer the rest.** Ask once, listing all three, and do only what the user says yes to:

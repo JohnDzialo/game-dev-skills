@@ -52,7 +52,8 @@ commit was the fix. Two rounds at most. If a critical is still open after that, 
 a separate worktree and runs every check there, with the Unity tests, a Windows build and a start of the game when Unity files
 changed. Run it from the main checkout, not from the PR's worktree, one at a time, and in the background when it
 includes Unity.
-- Exit 0: run the `gh pr merge` command it prints, unchanged. Close the issue if the merge didn't.
+- Exit 0: run the `gh pr merge` command it prints, unchanged. Then remove the issue's `in progress` label, and close the
+  issue if the merge didn't.
 - Exit 1: do what the reasons say. Exit 2: it couldn't run; fix that. Never merge around it.
 
 Report: the verdicts, findings and decisions, what was not checked, and anything waiting on the project owner first.
