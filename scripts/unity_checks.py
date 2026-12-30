@@ -109,7 +109,11 @@ def run_checks(root: Path, unity: Path, player: Path) -> list[str]:
 
 
 def restore(root: Path, changed: set[str], rewritten: set[str]) -> None:
-    if ours := sorted(changed & rewritten):
+    """Puts back all of `rewritten`, not just what is in `changed`: `git diff` doesn't list a file whose line endings alone
+    changed, but `git status` does."""
+    ours = subprocess.run(["git", "ls-files", "-z", "--", *sorted(rewritten)], cwd=root, capture_output=True, text=True,
+                          encoding="utf-8", check=True).stdout.split("\0")[:-1] if rewritten else []
+    if ours:
         subprocess.run(["git", "checkout", "-q", "HEAD", "--", *ours], cwd=root, check=True)
     if others := sorted(changed - rewritten):
         print("Changed while the checks ran, left as they are:", *others, sep="\n  ")
@@ -125,7 +129,7 @@ def main() -> int:
     try:
         failures = run_checks(root, unity, player)
     finally:
-        restore(root, dirty(root) - before, set(settings.get("rewritten_files", [])))
+        restore(root, dirty(root) - before, set(settings.get("rewritten_files", [])) - before)
         if not had_extra:
             shutil.rmtree(extra, ignore_errors=True)
     print("\n".join(failures) or "EditMode tests, Windows build and game start: OK")
