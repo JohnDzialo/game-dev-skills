@@ -1,6 +1,6 @@
 ---
 name: work-card
-description: Takes one of the game's GitHub issues, implements it with its critical tests on its own branch, runs the local checks and opens a small pull request that closes the issue. Use this whenever the user asks to work, pick up, start or implement an issue, card, ticket or task (e.g. "do M1-08"), and whenever dev-loop gives an issue to a builder agent.
+description: Takes one of the game's GitHub issues, implements it with its critical tests on its own branch, runs the local checks and opens a small pull request that closes the issue. Use this whenever the user asks to work, pick up, start or implement an issue, card, ticket or task (e.g. "do M1-08"), asks to check finished work on a card before opening its PR (size, scope, tests), and whenever dev-loop gives an issue to a builder agent.
 compatibility: Runs in a project set up with /gamedev:setup. Needs Python 3.11 or newer as `python`, git and an authenticated GitHub CLI (gh); needs-unity issues also need Unity.
 ---
 
@@ -9,6 +9,8 @@ compatibility: Runs in a project set up with /gamedev:setup. Needs Python 3.11 o
 Input: an ID like `M1-08` or an issue number. Find it with `gh issue list --search "M1-08 in:title"`; read it with
 `gh issue view <n> --comments`. Done means `docs/process/definition-of-done.md`. If `docs/process/process.json` is missing,
 run `/gamedev:setup` first. `main` below means the project's `base_branch` from that file.
+Asked only to check finished work? Do step 5 and report; if the user pasted a numstat, save it to a file outside the repo and give
+`check_pr.py` that file instead of `-`.
 
 1. **Check it can start.** Every issue it depends on is closed. If not, stop and say why.
    Set the label `in progress` and remove `ready`.

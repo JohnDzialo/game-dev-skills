@@ -30,6 +30,12 @@ Then:
 (`winget install -e --id Microsoft.DotNet.SDK.10`), and [uv](https://docs.astral.sh/uv/) to run this plugin's own tests
 (`winget install -e --id astral-sh.uv`).
 
+**Only if you make your own art or sound:** the skills don't use these, so pick what you like. Free ones that work well with Unity:
+[Blender](https://www.blender.org) for 3D models (`winget install -e --id BlenderFoundation.Blender`; export to FBX, because Unity
+opens `.blend` files only on computers that have Blender), [Krita](https://krita.org) for drawing and textures
+(`winget install -e --id KDE.Krita`), and [Audacity](https://www.audacityteam.org) for sound
+(`winget install -e --id Audacity.Audacity`).
+
 On Linux everything works except the Unity build and tests.
 
 ## Install

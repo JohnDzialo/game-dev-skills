@@ -14,6 +14,8 @@ import unity_checks
     ('<test-run result="Passed" passed="0"/>', "no tests ran"),
     ('<test-run result="Failed(Child)" passed="1"><test-case fullname="A.B" result="Failed"><failure><message>off by 2'
      '</message></failure></test-case></test-run>', "A.B: off by 2"),
+    ('<test-run result="Failed(Child)" passed="0"><test-case fullname="A.Only" result="Failed"><failure><message>off by 3'
+     '</message></failure></test-case></test-run>', "A.Only: off by 3"),
     ('<test-run result="Failed(Error)" passed="1"/>', "ended as Failed(Error)"),
 ])
 def test_unity_results(tmp_path, xml: str, problem: str | None) -> None:
