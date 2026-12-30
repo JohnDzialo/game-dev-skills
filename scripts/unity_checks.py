@@ -57,10 +57,10 @@ def test_failures(results: Path) -> list[str]:
     if not results.is_file():
         return ["no test results were written"]
     run = ET.parse(results).getroot()
-    if int(run.get("passed", 0)) == 0:
-        return ["no tests ran"]
     failed = [f"FAILED {c.get('fullname')}: {(c.findtext('failure/message') or '').strip()[:300]}"
               for c in run.iter("test-case") if c.get("result") == "Failed"]
+    if not failed and int(run.get("passed", 0)) == 0:
+        return ["no tests ran"]
     return failed or ([] if run.get("result", "").startswith("Passed") else [f"the test run ended as {run.get('result')}"])
 
 

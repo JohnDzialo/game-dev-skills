@@ -30,7 +30,8 @@ If `docs/process/process.json` is missing, run `/gamedev:setup` first.
 - Add a gate card for the milestone, with the gate criteria from game-sdlc.md as its acceptance criteria.
 
 ## 3. Validate until it passes
-Run `python "${CLAUDE_PLUGIN_ROOT}/skills/generate-board/scripts/validate_cards.py" -`, with the draft JSON on stdin.
+Write the draft with the Write tool to a JSON file outside the repo (your scratchpad or temp folder), then run
+`python "${CLAUDE_PLUGIN_ROOT}/skills/generate-board/scripts/validate_cards.py" <draft.json>`.
 It checks IDs, kinds, required files, tests and acceptance criteria, size estimates, dependency loops,
 and that each Ready card only depends on Done cards or Ready cards ahead of it. Exit code 1 means errors:
 fix the draft and run it again. Only go on once it exits 0. Settle each warning (split the card, or say in it why it stands) and mention it in the report.
@@ -42,7 +43,7 @@ milestone, needs a decision the doc leaves open, or adds a package or project se
 Otherwise go ahead, and list what you created.
 
 Create them in order, so an issue can link the ones it depends on. For the body, run
-`python "${CLAUDE_PLUGIN_ROOT}/skills/generate-board/scripts/render_card.py" -` with the card JSON on stdin, and add the issue number to each ID under "Depends on". Then
+`python "${CLAUDE_PLUGIN_ROOT}/skills/generate-board/scripts/render_card.py" <card.json>` (one card per file), and add the issue number to each ID under "Depends on". Then
 `gh issue create --title "[M1-03] Velocity Verlet integrator" --body-file <file> --milestone "<milestone>" --label ...`.
 Cards from the draft's `Ready` list get the label `ready`; the rest get none until their dependencies are closed.
 

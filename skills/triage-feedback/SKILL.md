@@ -28,8 +28,9 @@ If `docs/process/process.json` is missing, run `/gamedev:setup` first.
   investigate it, not how much it matters.
 
 ## 4. Draft, validate, create
-Write the draft as `{"cards": [...]}` (fields: `docs/process/card-template.md`), then run
-`python "${CLAUDE_PLUGIN_ROOT}/skills/triage-feedback/scripts/validate_bugs.py" -` with it on stdin. Fix and run again until it exits 0.
+Write the draft with the Write tool as `{"cards": [...]}` (fields: `docs/process/card-template.md`) to a JSON file outside the repo
+(your scratchpad or temp folder), then run
+`python "${CLAUDE_PLUGIN_ROOT}/skills/triage-feedback/scripts/validate_bugs.py" <draft.json>`. Fix and run again until it exits 0.
 Create the issues (`gh issue create`) once it passes, and show the user what you filed. Ask first only when you had to guess
 what the tester meant or whether it is a bug at all, or when the user asked to see the draft. Label them `bug`, and critical ones `sev:critical` and `ready` too. Lay the description out as in the bug section of the card template.
 
