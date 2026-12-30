@@ -4,6 +4,34 @@
 issues, builds them in small pull requests, reviews each one, and merges only when the checks pass. It grew out of making a
 real game.
 
+## Prerequisites (Windows)
+
+Install these in PowerShell, then open a new terminal so they are found:
+
+| Tool | Needed for | Install |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs) | Running the plugin | `winget install -e --id Anthropic.ClaudeCode` |
+| [Git for Windows](https://git-scm.com/download/win) | Branches, the pre-push hook, and Git Bash, which the commands run in | `winget install -e --id Git.Git` |
+| [GitHub CLI](https://cli.github.com) | Issues, pull requests and merges | `winget install -e --id GitHub.cli` |
+| [Python](https://www.python.org/downloads/) 3.11 or newer | All the scripts; no extra packages | `winget install -e --id Python.Python.3.13` |
+| [Unity Hub](https://unity.com/download) | Installing the Unity Editor | `winget install -e --id Unity.UnityHub` |
+
+Then:
+
+1. Sign in to GitHub: `gh auth login`. Your game needs a GitHub repository.
+2. In Unity Hub, install the Editor version your project uses (it is in `ProjectSettings/ProjectVersion.txt`) and activate a
+   license. If the project builds with IL2CPP, add the module **Windows Build Support (IL2CPP)**.
+3. If the Editor is not in `C:\Program Files\Unity\Hub\Editor`, set the environment variable `UNITY_EDITOR` to the full path of
+   its `Unity.exe`.
+4. Check that `python --version` shows 3.11 or newer. If it opens the Microsoft Store instead, turn off the `python.exe` alias in
+   Windows Settings under "App execution aliases".
+
+**Only if you need it:** the [.NET SDK](https://dotnet.microsoft.com/download) if your own checks use `dotnet test`
+(`winget install -e --id Microsoft.DotNet.SDK.10`), and [uv](https://docs.astral.sh/uv/) to run this plugin's own tests
+(`winget install -e --id astral-sh.uv`).
+
+On Linux everything works except the Unity build and tests.
+
 ## Install
 
 ```
@@ -12,10 +40,6 @@ claude plugin install gamedev@game-dev-skills
 ```
 
 Then open Claude Code in your game's repository and run `/gamedev:setup`.
-
-**You need** Claude Code, git, the [GitHub CLI](https://cli.github.com) signed in, and Python 3.11 or newer that runs as
-`python`. The scripts use only the standard library. Building and testing with Unity works on Windows only; everything else
-also runs on Linux.
 
 ## Skills
 
