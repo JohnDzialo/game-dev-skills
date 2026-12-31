@@ -79,7 +79,7 @@ You can also just ask: "review PR 12" or "break M2 into issues".
 | `gamedev:systems` | Simulation, saves, platform code and tools |
 | `gamedev:ui-content` | What the player sees and does |
 | `gamedev:qa` | Critical tests, written from the spec and not from the code |
-| `gamedev:reviewer` | Reviews pull requests, read-only |
+| `gamedev:reviewer` | Reviews pull requests; it can't change git or GitHub |
 
 ## What it changes in your project
 
@@ -91,6 +91,10 @@ pull requests** when the reviews and checks pass. Put the label `hold` on a pull
 protection for your main branch as well.
 
 The plugin also shortens long test and log output before Claude reads it. Failures are kept.
+
+A second hook refuses `git` and `gh` commands of the reviewer agent that would change something. It catches mistakes and plain
+attempts; it is not a sandbox. The agents run code from your pull requests on your computer, with your account, so look at a
+stranger's pull request yourself before you have it reviewed.
 
 ## Settings
 
