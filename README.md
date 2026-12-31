@@ -4,6 +4,9 @@
 issues, builds them in small pull requests, reviews each one, and merges only when the checks pass. It grew out of making a
 real game.
 
+**Status: beta.** Version 1.0 comes after the skills have been used to make a full game. Until then, expect changes between
+versions.
+
 ## Prerequisites (Windows)
 
 Install these in PowerShell, then open a new terminal so they are found:
