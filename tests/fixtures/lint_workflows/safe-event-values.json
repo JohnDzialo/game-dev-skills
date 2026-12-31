@@ -1,0 +1,12 @@
+{
+  "description": "Numbers, SHAs, the event's name and values passed through env pass.",
+  "input": {
+    "workflows": {
+      "ci.yml": "on: pull_request\npermissions:\n  contents: read\njobs:\n  a:\n    steps:\n      - run: echo ${{ github.event.pull_request.head.sha }} ${{ github.event.number }} ${{ github.event_name }}\n      - env:\n          TITLE: ${{ github.event.pull_request.title }}\n        run: echo \"$TITLE\"\n"
+    }
+  },
+  "expect": {
+    "ok": true,
+    "problems": []
+  }
+}

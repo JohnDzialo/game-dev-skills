@@ -1,0 +1,18 @@
+{
+  "description": "pull_request_target, write-all on a job, and outside text in a script fail.",
+  "input": {
+    "workflows": {
+      "ci.yml": "on: pull_request_target\npermissions:\n  contents: read\njobs:\n  a:\n    permissions: write-all\n    steps:\n      - run: echo \"${{ github.event.pull_request.title }}\"\n      - name: x\n        run: |\n          echo start\n\n          # ${{ github.head_ref }}\n        env:\n          TITLE: ${{ github.event.issue.title }}\n      - uses: actions/github-script@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  # v9.0.0\n        with:\n          script: console.log(`${{ toJSON(github.event) }}`)\n"
+    }
+  },
+  "expect": {
+    "ok": false,
+    "problems": [
+      "ci.yml:1: pull_request_target gives a stranger's pull request the repo's token and secrets; use pull_request",
+      "ci.yml:6: permissions must list scopes, not write-all/read-all",
+      "ci.yml:8: text from outside goes straight into a script; pass it through env: instead",
+      "ci.yml:13: text from outside goes straight into a script; pass it through env: instead",
+      "ci.yml:18: text from outside goes straight into a script; pass it through env: instead"
+    ]
+  }
+}

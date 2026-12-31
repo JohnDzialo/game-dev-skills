@@ -37,8 +37,23 @@ def test_secrets_are_found_by_line() -> None:
 
 def test_a_secret_removed_again_is_still_found() -> None:
     token = b"ghp_" + b"a1" * 18
-    log = b"commit 1234567890\n+++ b/a.txt\n+key " + token + b"\ncommit abcdef1234\n+++ b/a.txt\n-key " + token + b"\n"
+    header = b"diff --git a/a.txt b/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n"
+    log = b"commit 1234567890\n" + header + b"+++ key " + token + b"\ncommit abcdef1234\n" + header + b"-++ key " + token + b"\n"
     assert check_secrets.find_in_log(log) == ["1234567 a.txt: looks like a credential"]
+
+
+def test_secrets_in_utf16_files_are_found() -> None:
+    text = ("key = ghp_" + "a1" * 18 + "\n").encode("utf-16")
+    assert check_secrets.find(text) == [1]
+    log = b"commit 1234567890\ndiff --git a/a b/a\n+++ b/a\n@@ -0,0 +1 @@\n+" + text
+    assert check_secrets.find_in_log(log) == ["1234567 a: looks like a credential"]
+
+
+def test_only_large_binaries_are_skipped(tmp_path) -> None:
+    text, binary = tmp_path / "a.log", tmp_path / "a.png"
+    text.write_bytes(b"x" * (check_secrets.MAX_BINARY_BYTES + 1))
+    binary.write_bytes(bytes(check_secrets.MAX_BINARY_BYTES + 1))
+    assert [check_secrets.is_large_binary(p) for p in (text, binary)] == [False, True]
 
 
 def test_unity_checks_keep_edits_made_meanwhile(tmp_path, capsys) -> None:
