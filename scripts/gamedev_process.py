@@ -304,8 +304,11 @@ def risk_areas(files: list[str], rules: dict[str, Any]) -> list[str]:
             if any(path_matches(normalize_path(f).casefold(), p.casefold()) for f in files for p in spec["paths"])]
 
 
-def merge_blockers(pr: dict[str, Any], files: list[str], reviewed_sha: str, rules: dict[str, Any]) -> list[str]:
-    """Why this PR may not merge yet; empty = it may. pr is `gh pr view --json` output, files every changed path.
+def merge_blockers(pr: dict[str, Any], files: list[str], reviewed_sha: str, rules: dict[str, Any],
+                   trusted: set[str]) -> list[str]:
+    """Why this PR may not merge yet; empty = it may. pr is `gh pr view --json` output, files every changed path,
+    trusted the logins that may write to the repo. Anyone can review a PR in a public repo, so reviews by others are
+    ignored, whatever they say.
 
     Only submitted reviews of the head commit count. The last full review there must say OK, and so must the last focused
     review of every risk area: "## Review: OK", "## Focused review (physics, saves): OK". A focused review that wasn't
@@ -323,6 +326,8 @@ def merge_blockers(pr: dict[str, Any], files: list[str], reviewed_sha: str, rule
     reasons += [f"label {label['name']} is set" for label in pr["labels"] if label["name"] in rules["block_labels"]]
     verdicts: dict[str, bool] = {}
     for review in pr["reviews"]:
+        if (review.get("author") or {}).get("login") not in trusted:
+            continue
         first = review["body"].lstrip("\ufeff \t\r\n").split("\n", 1)[0].strip().casefold()
         if (review.get("commit") or {}).get("oid") != head or review.get("state") in ("DISMISSED", "PENDING"):
             continue
@@ -340,7 +345,7 @@ def merge_blockers(pr: dict[str, Any], files: list[str], reviewed_sha: str, rule
     for area in dict.fromkeys(["full", *risk_areas(files, rules), *verdicts]):
         name = "full review" if area == "full" else f"focused {area} review"
         if area not in verdicts:
-            reasons.append(f"no {name} on the head commit")
+            reasons.append(f"no {name} on the head commit by someone with write access")
         elif not verdicts[area]:
             reasons.append(f"the {name} blocks the merge")
     return reasons

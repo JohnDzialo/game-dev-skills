@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 import gamedev_process as rp
+import merge_check
 
 
 @pytest.mark.parametrize(("path", "pattern", "expected"), [
@@ -63,7 +64,7 @@ PHYSICS = "Assets/Scripts/Physics/Body.cs"
 
 def pull(*reviews: tuple[str, str], **changes: Any) -> dict[str, Any]:
     return {"state": "OPEN", "isDraft": False, "isCrossRepository": False, "baseRefName": "main", "headRefOid": HEAD,
-            "labels": [], "reviews": [{"body": body, "commit": {"oid": sha}} for body, sha in reviews], **changes}
+            "labels": [], "reviews": [{"body": body, "commit": {"oid": sha}, "author": {"login": "dev"}} for body, sha in reviews], **changes}
 
 
 FULL, FOCUSED = ("## Review: OK\nfine", HEAD), ("## Focused review (physics, saves): OK", HEAD)
@@ -95,14 +96,34 @@ FULL, FOCUSED = ("## Review: OK\nfine", HEAD), ("## Focused review (physics, sav
     (pull(FULL, isDraft=True), ["README.md"], "draft"),
 ])
 def test_merge_blockers(pr: dict[str, Any], files: list[str], reason: str | None, rules: dict[str, Any]) -> None:
-    reasons = rp.merge_blockers(pr, files, HEAD, rules)
+    reasons = rp.merge_blockers(pr, files, HEAD, rules, {"dev"})
     assert (reasons == []) if reason is None else any(reason in r for r in reasons), reasons
 
 
 def test_a_dismissed_review_does_not_count(rules: dict[str, Any]) -> None:
     pr = pull(FULL)
     pr["reviews"][0]["state"] = "DISMISSED"
-    assert rp.merge_blockers(pr, ["README.md"], HEAD, rules)
+    assert rp.merge_blockers(pr, ["README.md"], HEAD, rules, {"dev"})
+
+
+@pytest.mark.parametrize("author", [{"login": "stranger"}, {}, None])
+def test_a_strangers_review_neither_approves_nor_blocks(author: dict[str, str] | None, rules: dict[str, Any]) -> None:
+    pr = pull(FULL)
+    pr["reviews"][0]["author"] = author
+    assert rp.merge_blockers(pr, ["README.md"], HEAD, rules, {"dev"})
+    pr = pull(FULL, ("## Review: blocks merge", HEAD))
+    pr["reviews"][1] |= {"author": author, "state": "CHANGES_REQUESTED"}
+    assert rp.merge_blockers(pr, ["README.md"], HEAD, rules, {"dev"}) == []
+
+
+def test_only_reviewers_with_write_access_are_trusted(monkeypatch: pytest.MonkeyPatch, rules: dict[str, Any]) -> None:
+    access = {"dev": "write", "reader": "read"}
+    monkeypatch.setattr(merge_check, "run", lambda *cmd: access[cmd[2].split("/")[-2]] + "\n")
+    for login, association, ok in [("dev", "OWNER", True), ("reader", "COLLABORATOR", False), ("dev", "NONE", False)]:
+        pr = pull(FULL)
+        pr["reviews"][0] |= {"author": {"login": login}, "authorAssociation": association}
+        monkeypatch.setattr(merge_check, "fetch_pr", lambda number, pr=pr: pr)
+        assert (merge_check.blockers(1, ["README.md"], HEAD, rules) == []) is ok, (login, association)
 
 
 def test_the_merge_rules_guard_themselves(rules: dict[str, Any]) -> None:
