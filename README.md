@@ -24,8 +24,8 @@ Then:
 1. Sign in to GitHub: `gh auth login`. Your game needs a GitHub repository.
 2. In Unity Hub, install the Editor version your project uses (it is in `ProjectSettings/ProjectVersion.txt`) and activate a
    license. If the project builds with IL2CPP, add the module **Windows Build Support (IL2CPP)**.
-3. If the Editor is not in `C:\Program Files\Unity\Hub\Editor`, set the environment variable `UNITY_EDITOR` to the full path of
-   its `Unity.exe`.
+3. An Editor that Unity Hub installed is found by itself. If yours is somewhere else, set `unity.editor_folder` (see
+   [Settings](#settings)), or the environment variable `UNITY_EDITOR` to the full path of its `Unity.exe`.
 4. Check that `python --version` shows 3.11 or newer. If it opens the Microsoft Store instead, turn off the `python.exe` alias in
    Windows Settings under "App execution aliases".
 
@@ -102,14 +102,21 @@ stranger's pull request yourself before you have it reviewed.
 
 - `base_branch`, `merge_method`, `design_doc`
 - `risk_areas`: paths that get a second, independent review
-- `unity`: where the test build goes, and settings files that Unity rewrites on every run
+- `unity`: where the test build goes, settings files that Unity rewrites on every run, and `editor_folder`: the folder that holds
+  your Unity versions (one folder each, like `6000.0.1f1`), as a full path. Leave it empty unless Unity isn't found
+- `lint_skills`: `true` also checks the skills and agents in your project's `.claude` folder, such as paths they mention that
+  don't exist. Off when missing
 - `checks`: your own checks, run before each push and merge
 
 ```json
 "checks": [
-  {"name": "tests", "paths": ["Assets/**", "tests/**"], "commands": [["dotnet", "test", "tests"]], "timeout": 600}
+  {"name": "tests", "paths": ["Assets/**", "tests/**"], "commands": [["dotnet", "test", "tests"]], "timeout": 600},
+  {"name": "tool tests", "paths": ["tools/**"], "commands": [["python", "-m", "pytest", "-q"]]}
 ]
 ```
+
+`python` is the one that runs the checks. If it has no pytest, use uv:
+`["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]`.
 
 `paths` decides when a quick run (`--fast`) includes the check. Commands run in order from the project's root. Programs are
 looked up on `PATH` only; to run one from the project, write its folder, as in `./build.cmd`. A leaked-secret

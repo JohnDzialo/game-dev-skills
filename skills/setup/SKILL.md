@@ -17,8 +17,9 @@ Work at the root of the game's git repository. Change nothing outside it.
    | `base_branch` | The branch pull requests merge into |
    | `merge_method` | `merge`, `squash` or `rebase` |
    | `design_doc` | The file with the game's design. If there is none, offer to start one: `generate-board` plans from it |
-   | `checks` | The project's own checks: `{"name": "tests", "paths": ["Assets/**"], "commands": [["dotnet", "test"]], "timeout": 600}`. `--fast` runs one when a changed file matches `paths`. Secrets, workflow and `.meta` checks are built in |
-   | `unity` | `player`: where the test build goes, inside `Build/`. `rewritten_files`: settings files Unity rewrites on every run; add any others `git status` shows after `verify.py --full --unity` |
+   | `checks` | The project's own checks: `{"name": "tests", "paths": ["Assets/**"], "commands": [["dotnet", "test"]], "timeout": 600}`. `--fast` runs one when a changed file matches `paths`. Look for every kind of test the project has, Python ones too. Secrets, workflow and `.meta` checks are built in |
+   | `lint_skills` | `true` checks the project's own skills and agents in `.claude/`, if it has any |
+   | `unity` | `editor_folder`: the folder that holds the Unity versions, only if `verify.py --unity` can't find Unity: it already looks where Unity Hub installs. `player`: where the test build goes, inside `Build/`. `rewritten_files`: settings files Unity rewrites on every run; add any others `git status` shows after `verify.py --full --unity` |
    | `risk_areas` | Paths that need a second, independent review. Point them at the real folders |
 
 4. **Offer the rest.** Ask once, listing all three, and do only what the user says yes to:

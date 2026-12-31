@@ -8,7 +8,8 @@ Usage: python verify.py --fast            only the checks your changes can affec
        python verify.py --remove-hook
 
 Run it anywhere in the project. The checks are `checks` in docs/process/process.json, plus the built-in ones: secrets,
-workflow files, and Unity's .meta files. Checks run at the same time. A passing check prints one line; a failing one prints its failure lines and its last lines.
+workflow files, Unity's .meta files and, with `lint_skills` on, the project's own skills and agents. Checks run at the same time.
+A passing check prints one line, with the number of tests when it ran any; a failing one prints its failure lines and its last lines.
 Before a merge, merge_check.py runs all of it on the PR merged with the base branch.
 Exit 0 = all passed, 1 = a check failed or couldn't run, 2 = bad arguments or git failure."""
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -33,6 +35,10 @@ from programs import find_program  # noqa: E402
 
 TAIL = 30
 TIMEOUT = 600
+# How dotnet test, pytest and unity_checks.py report tests that passed and tests that were skipped.
+COUNTS = (re.compile(r"Failed: +\d+, Passed: +(\d+), Skipped: +(\d+)"),
+          re.compile(r"^=*\s*(\d+) passed(?:, (\d+) skipped)?.* in [\d.:]+s?", re.MULTILINE),
+          re.compile(r"^EditMode tests: (\d+) passed, (\d+) skipped", re.MULTILINE))
 BEGIN, END = "# >>> gamedev verify", "# <<< gamedev verify"
 # A push that only deletes branches skips the checks. Git LFS reads the same stdin, so it is saved and handed on.
 # A plugin update moves this script to a new version's folder, so the hook then looks for the plugin beside the old one.
@@ -99,6 +105,9 @@ def checks() -> list[Check]:
     if (root / ".github" / "workflows").is_dir():
         found.append(Check("workflow lint", (".github/**", "**/*.csproj", "**/Directory.*.props"),
                            ((sys.executable, str(HERE / "lint_workflows.py")),)))
+    if rp.load_rules().get("lint_skills") and any((root / ".claude" / f).is_dir() for f in ("skills", "agents")):
+        # ** because removing any file can break a path that a skill mentions
+        found.append(Check("skill files", ("**",), ((sys.executable, str(HERE / "lint_skills.py"), "--project"),)))
     if (root / "Assets").is_dir() and (root / "ProjectSettings").is_dir():
         found.append(Check(".meta files", ("Assets/**", "Packages/**"), ((sys.executable, str(HERE / "check_meta.py")),)))
     return found
@@ -129,9 +138,16 @@ def changed_files() -> list[str]:
     return sorted({name for name in out.split("\0") if name})
 
 
+def test_count(text: str) -> tuple[int, int]:
+    """(passed, skipped) tests in a check's output, added up over its test projects."""
+    found = [match.groups(default="0") for pattern in COUNTS for match in pattern.finditer(text)]
+    return sum(int(passed) for passed, _ in found), sum(int(skipped) for _, skipped in found)
+
+
 def run_check(check: Check) -> tuple[bool, float, str]:
-    """(passed, seconds, shortened output of the command that failed)."""
+    """(passed, seconds, the number of tests or the shortened output of the command that failed)."""
     start = time.monotonic()
+    passed = skipped = 0
     root = rp.find_repo_root()
     for command in check.commands:
         try:
@@ -145,14 +161,18 @@ def run_check(check: Check) -> tuple[bool, float, str]:
         if code:
             detail = "\n".join(cap(text.splitlines(), tail=TAIL, max_failures=TAIL))
             return False, time.monotonic() - start, f"$ {' '.join(command)}\n{detail}"
-    return True, time.monotonic() - start, ""
+        counted = test_count(text)
+        passed, skipped = passed + counted[0], skipped + counted[1]
+    tests = f"{passed} tests passed" + (f", {skipped} skipped" if skipped else "") if passed or skipped else ""
+    return True, time.monotonic() - start, tests
 
 
 def run_all(selected: list[Check]) -> bool:
     with ThreadPoolExecutor(max_workers=max(1, len(selected))) as pool:
         results = list(pool.map(run_check, selected))
     for check, (ok, seconds, output) in zip(selected, results):
-        print(f"{'PASS' if ok else 'FAIL'}  {check.name}  {seconds:.0f}s" + (f"\n{output}\n" if output else ""))
+        line = f"{'PASS' if ok else 'FAIL'}  {check.name}  {seconds:.0f}s"
+        print(line + (f"  {output}" if ok and output else f"\n{output}\n" if output else ""))
     return all(ok for ok, _, _ in results)
 
 

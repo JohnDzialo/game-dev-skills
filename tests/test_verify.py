@@ -52,6 +52,39 @@ def test_a_failure_is_reported_and_shortened(capsys) -> None:
     assert "FAIL  bad" in out and "seed 7" in out and len(out.splitlines()) < 60
 
 
+@pytest.mark.parametrize(("output", "count"), [
+    ("Passed!  - Failed:     0, Passed:   133, Skipped:     1, Total:   134\nPassed!  - Failed:     0, Passed:     7, Skipped:     0, Total: 7",
+     (140, 1)),
+    ("....\n4 passed in 0.31s", (4, 0)),
+    ("=== 4 passed, 2 skipped, 1 warning in 65.10s (0:01:05) ===", (4, 2)),
+    ("EditMode tests: 197 passed, 0 skipped. Windows build and game start: OK", (197, 0)),
+    ("copied 4 files, 3 passed on", (0, 0)),
+])
+def test_the_number_of_tests_is_read_from_the_output(output: str, count: tuple[int, int]) -> None:
+    assert verify.test_count(output) == count
+
+
+def test_a_pass_shows_how_many_tests_ran(capsys) -> None:
+    assert verify.run_all([script("good", "print('quiet'); print('3 passed, 1 skipped in 0.1s')")])
+    out = capsys.readouterr().out
+    assert "3 tests passed, 1 skipped" in out and "quiet" not in out
+
+
+def test_the_projects_own_skills_are_checked_when_the_setting_is_on(project, monkeypatch) -> None:
+    skill = project / ".claude/skills/deploy/SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("---\nname: deploy\ndescription: >\n  Ships the\n  game.\n---\nRead `docs/gone.md`.\n", encoding="utf-8")
+    assert "skill files" not in {c.name for c in verify.checks()}
+    rules = project / "docs/process/process.json"
+    rules.write_text(json.dumps({"lint_skills": True}), encoding="utf-8")
+    rp.load_rules.cache_clear()
+    check = next(c for c in verify.select(verify.checks(), ["docs/story.md"]) if c.name == "skill files")
+    ok, _, output = verify.run_check(check)
+    assert not ok and "docs/gone.md" in output and "description" not in output
+    (project / "docs/gone.md").write_text("x", encoding="utf-8")
+    assert verify.run_check(check)[0]
+
+
 def test_a_missing_tool_fails_rather_than_being_skipped() -> None:
     ok, _, output = verify.run_check(verify.Check("x", (), (("no-such-tool-here",),)))
     assert not ok and "did not run" in output

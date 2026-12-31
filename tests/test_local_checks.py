@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 
 import pytest
@@ -27,6 +28,34 @@ def test_unity_results(tmp_path, xml: str, problem: str | None) -> None:
 
 def test_missing_unity_results_fail(tmp_path) -> None:
     assert unity_checks.test_failures(tmp_path / "none.xml")
+
+
+def test_unity_is_found_in_the_order_the_docs_give(tmp_path, monkeypatch) -> None:
+    def install(folder: str):
+        unity = tmp_path / folder / "6000.0.1f1/Editor/Unity.exe"
+        unity.parent.mkdir(parents=True)
+        unity.touch()
+        return unity
+
+    (tmp_path / "ProjectSettings").mkdir()
+    (tmp_path / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.0.1f1\n", encoding="utf-8")
+    monkeypatch.delenv("UNITY_EDITOR", raising=False)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    record = tmp_path / "UnityHub/secondaryInstallPath.json"
+    record.parent.mkdir()
+    for bad in ("", '""', "{", "[1]"):
+        record.write_text(bad, encoding="utf-8")
+        with pytest.raises(SystemExit, match="unity.editor_folder"):
+            unity_checks.editor(tmp_path)
+    hub = install("hub")
+    record.write_text(json.dumps(str(tmp_path / "hub")), encoding="utf-8")
+    assert unity_checks.editor(tmp_path) == hub
+    own = install("own")
+    assert unity_checks.editor(tmp_path, str(tmp_path / "own")) == own
+    with pytest.raises(SystemExit, match="must be a full path"):
+        unity_checks.editor(tmp_path, "own")
+    monkeypatch.setenv("UNITY_EDITOR", str(hub))
+    assert unity_checks.editor(tmp_path, str(tmp_path / "own")) == hub
 
 
 def test_secrets_are_found_by_line() -> None:

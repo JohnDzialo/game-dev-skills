@@ -10,7 +10,7 @@
    - one test for each fixed bug that could come back.
 
    Skip getters, layout, wording, and more cases of something already covered. Normally no more test code than game code; physics may go over
-   when accuracy needs it. Physics tests together stay under 30 seconds. Never loosen, skip or delete a test to get past a failure.
+   when accuracy needs it, and an issue that is only about tests always does. Physics tests together stay under 30 seconds. Never loosen, skip or delete a test to get past a failure.
 3. **Checks pass.** The plugin's check runner passes (`verify.py --full`, with `--unity` when Unity files changed). The merge check runs
    them again on the change merged with the base branch.
 4. **Unity safety.** No Unity YAML edited by hand, no `.meta` deleted, new files have the `.meta` Unity made for them.

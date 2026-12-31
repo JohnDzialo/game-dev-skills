@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check triage draft cards (bug / feedback) before they go on the board.
 
-Usage: python scripts/validate_bugs.py draft.json      (or - to read stdin)
+Usage: python skills/triage-feedback/scripts/validate_bugs.py draft.json      (or - to read stdin)
 Input: {"cards": [{"kind": "bug"|"feedback", "title", "tester_words", bug fields: "build", "repro", "expected", "actual", "severity", "reproducibility"}]}
 Output: JSON {"ok", "errors"}. Exit 0 = ok, 1 = errors to fix, 2 = unreadable input."""
 from __future__ import annotations

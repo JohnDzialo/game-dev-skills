@@ -2,13 +2,15 @@
 """Run the EditMode tests, build the Windows player and start it, in this checkout. Close its Editor first.
 
 Usage: python unity_checks.py      Exit 0 = all passed, 1 = something failed.
-The Editor comes from $UNITY_EDITOR or the usual install folders, in the version ProjectSettings asks for.
+The Editor is $UNITY_EDITOR, the full path of a Unity.exe, if that is set. Otherwise it is the version ProjectSettings asks for, in
+the first of these folders that has it: `unity.editor_folder` in process.json, the folder set in Unity Hub, Unity Hub's usual one.
 The build is a Windows one, so this needs Windows and its build support.
 Unity rewrites a few tracked settings files when it runs in batch mode: list them in process.json as
 `unity.rewritten_files`, and they are put back if they were clean before.
 Anything else that changed meanwhile is left alone and listed."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -23,6 +25,7 @@ import programs  # noqa: E402, F401 - programs start from PATH only
 
 STAYS_UP_SECONDS = 15
 UNITY_TIMEOUT = 1800  # per Unity run; the first import of a fresh worktree takes several minutes
+RESULTS = "TestResults/verify.xml"
 DEFAULT_PLAYER = "Build/verify/Game.exe"
 BAD_LINE = re.compile(r"error CS\d+|^[\w.+]*Exception(?:: |$)|Crash!!!|BuildFailedException", re.MULTILINE)
 
@@ -35,16 +38,34 @@ def player_path(root: Path, setting: str) -> Path:
     return player
 
 
-def editor(root: Path) -> Path:
+def hub_folder() -> str:
+    """The install folder chosen in Unity Hub's preferences, or "" when none was."""
+    appdata = os.environ.get("APPDATA")
+    if not appdata:
+        return ""
+    record = Path(appdata) / "UnityHub" / "secondaryInstallPath.json"
+    try:
+        folder = json.loads(record.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return ""
+    return folder if isinstance(folder, str) and Path(folder).is_absolute() else ""
+
+
+def editor(root: Path, folder: str = "") -> Path:
+    """`folder` holds one folder per Unity version, like Unity Hub's."""
+    if folder and not Path(folder).is_absolute():
+        raise SystemExit(f"unity.editor_folder in process.json must be a full path, not {folder}")
     asked = root / "ProjectSettings" / "ProjectVersion.txt"
     if not asked.is_file():
         raise SystemExit(f"{root} is not a Unity project: it has no ProjectSettings/ProjectVersion.txt")
     text = asked.read_text(encoding="utf-8")
     version = re.search(r"m_EditorVersion: (\S+)", text).group(1)
-    places = [os.environ.get("UNITY_EDITOR", ""), f"C:/Program Files/Unity/Hub/Editor/{version}/Editor/Unity.exe"]
+    folders = [f for f in (folder, hub_folder(), "C:/Program Files/Unity/Hub/Editor") if f]
+    places = [os.environ.get("UNITY_EDITOR", ""), *(f"{f}/{version}/Editor/Unity.exe" for f in folders)]
     found = next((Path(p) for p in places if p and Path(p).is_file()), None)
     if not found:
-        raise SystemExit(f"Unity {version} not found. Set UNITY_EDITOR to its Unity.exe")
+        raise SystemExit(f"Unity {version} not found in {', '.join(folders)}. Install it with Unity Hub, set unity.editor_folder in "
+                         "process.json to the folder that holds your Unity versions, or set UNITY_EDITOR to its Unity.exe")
     return found
 
 
@@ -65,6 +86,11 @@ def test_failures(results: Path) -> list[str]:
     return failed or ([] if run.get("result", "").startswith("Passed") else [f"the test run ended as {run.get('result')}"])
 
 
+def test_summary(results: Path) -> str:
+    run = ET.parse(results).getroot()
+    return f"{run.get('passed', 0)} passed, {run.get('skipped', 0)} skipped"
+
+
 def dirty(root: Path) -> set[str]:
     out = subprocess.run(["git", "diff", "--name-only", "-z", "HEAD"], cwd=root, capture_output=True, text=True,
                          encoding="utf-8", check=True).stdout
@@ -81,7 +107,7 @@ def run_unity(command: list[str], log: Path) -> int:
 
 
 def run_checks(root: Path, unity: Path, player: Path) -> list[str]:
-    results = root / "TestResults" / "verify.xml"
+    results = root / RESULTS
     logs = root / "Logs"
     logs.mkdir(exist_ok=True)
     results.unlink(missing_ok=True)
@@ -124,7 +150,7 @@ def main() -> int:
     settings = load_rules_or_exit().get("unity", {})
     root = find_repo_root()
     player = player_path(root, settings.get("player", DEFAULT_PLAYER))
-    unity, before = editor(root), dirty(root)
+    unity, before = editor(root, settings.get("editor_folder", "")), dirty(root)
     extra = root / "ProjectSettings" / "Packages"
     had_extra = extra.exists()
     try:
@@ -133,7 +159,7 @@ def main() -> int:
         restore(root, dirty(root) - before, set(settings.get("rewritten_files", [])) - before)
         if not had_extra:
             shutil.rmtree(extra, ignore_errors=True)
-    print("\n".join(failures) or "EditMode tests, Windows build and game start: OK")
+    print("\n".join(failures) or f"EditMode tests: {test_summary(root / RESULTS)}. Windows build and game start: OK")
     return 1 if failures else 0
 
 
