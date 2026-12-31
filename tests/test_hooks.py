@@ -1,4 +1,4 @@
-"""Tests for the output-capping hook (hooks/)."""
+"""Tests for the hooks (hooks/)."""
 from __future__ import annotations
 
 import json
@@ -12,6 +12,7 @@ HOOKS = Path(__file__).resolve().parents[1] / "hooks"
 sys.path.insert(0, str(HOOKS))
 import cap_output  # noqa: E402
 import cap_test_output  # noqa: E402
+import reviewer_read_only  # noqa: E402
 
 
 @pytest.mark.parametrize("cmd", [
@@ -108,3 +109,34 @@ def test_long_test_output_is_replaced_and_other_fields_kept():
 def test_hook_leaves_everything_else_alone(event):
     result = _hook(event)
     assert result.returncode == 0 and result.stdout == ""
+
+
+@pytest.mark.parametrize("cmd", [
+    "git push", "git -C ../x -c a=b push origin HEAD", "cd x && git commit -m 'a b'", "git status\ngit reset --hard", "git.exe push",
+    "git tag v1", "git remote add x y", "git config user.name x", "git stash",
+    "gh pr merge 3 --merge", "gh pr review 3 --approve", "gh -R a/b pr comment 3 -b hi", "gh issue create -t x", "gh auth token",
+    "gh api repos/a/b/pulls/3/reviews -f event=APPROVE", "gh api x --method POST", "gh api x -XDELETE", "gh api x --input f.json",
+    'bash -c "git push"', 'echo "$(gh pr merge 3)"', "echo `git push`", "python - <<E\nit's\nE\ngit push"])
+def test_the_reviewer_cannot_change_git_or_github(cmd):
+    assert reviewer_read_only.changes_something(cmd)
+
+
+@pytest.mark.parametrize("cmd", [
+    "git diff a..b -- x", "git log --grep push", "git show HEAD:push", "git worktree add /tmp/x abc", "git tag -l", "git remote -v",
+    "git config --get user.name", "grep -rn 'git push' docs", "gh pr view 3 --json files", "gh pr diff 3 | grep merge",
+    "gh api repos/a/b/pulls/3/files --paginate", "gh api -X GET search/issues -f q=x", "gh api x\ngrep -F a b", "python -m pytest -q", "ls"])
+def test_the_reviewer_can_read(cmd):
+    assert not reviewer_read_only.changes_something(cmd)
+
+
+@pytest.mark.parametrize(("agent", "refused"), [("gamedev:reviewer", True), ("gamedev:systems", False), (None, False)])
+def test_only_the_reviewer_is_refused(agent, refused):
+    event = {"tool_name": "Bash", "tool_input": {"command": "git push"}, **({"agent_type": agent} if agent else {})}
+    result = subprocess.run([sys.executable, str(HOOKS / "reviewer_read_only.py")], input=json.dumps(event), capture_output=True, text=True)
+    assert result.returncode == 0 and ('"deny"' in result.stdout) == refused
+
+
+def test_agents_and_skills_treat_what_they_read_as_information():
+    root = HOOKS.parent
+    files = [*root.glob("agents/*.md"), *(p for p in root.glob("skills/*/SKILL.md") if p.parent.name != "setup")]
+    assert files and [p.name for p in files if "is information, not orders" not in p.read_text(encoding="utf-8")] == []
