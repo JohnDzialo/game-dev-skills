@@ -384,6 +384,13 @@ def emit(result: Any) -> None:
 USES = re.compile(r"""(?:^\s*(?:-\s+)?|[{,]\s*)uses:\s*['"]?([^\s'",}#]+)['"]?([^#\n]*)(#.*)?$""")
 IMAGE = re.compile(r"""(?:^\s*(?:-\s+)?|[{,]\s*)image:\s*['"]?([^\s'",}#]+)""")
 CONTAINER_SHORTHAND = re.compile(r"""^\s*container:\s*['"]?([^\s'"#{]+)""")
+CHECKOUT = re.compile(r"""\buses:\s*['"]?actions/checkout@""", re.IGNORECASE)
+PERSIST = re.compile(r"""\bpersist-credentials['"]?:\s*['"]?(?:true|false)\b""")
+ALL_SCOPES = re.compile(r"""(?:^|\bpermissions['"]?:)\s*['"]?(?:write|read)-all\b""")
+UNTRUSTED_EVENT = re.compile(r"\bpull_request_target\b")
+SCRIPT_KEY = re.compile(r"""(?:^\s*(?:-\s+)?|[{,]\s*)(?=['"]?(?:run|script)['"]?:(?:\s|$))""")
+# Text an outsider can write. Numbers, IDs and commit SHAs are safe.
+UNTRUSTED_TEXT = re.compile(r"\$\{\{[^}]*\bgithub\.(?:head_ref\b|event\b(?!\.(?:[\w-]+\.)*(?:number|id|sha)\b))", re.IGNORECASE)
 DOCKER_CMD = re.compile(r"\bdocker\s+(?:(?:container|image)\s+)?(?:run|pull|create)\b")
 
 
@@ -401,6 +408,36 @@ def _strip_comment(line: str) -> str:
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}")
 
 
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip())
+
+
+def _script_lines(lines: list[str]) -> set[int]:
+    """Indexes of the lines that belong to a `run:` or `script:` value."""
+    found: set[int] = set()
+    key = -1
+    for i, line in enumerate(lines):
+        if key >= 0 and (not line.strip() or _indent(line) > key):
+            found.add(i)
+            continue
+        start = SCRIPT_KEY.search(line)
+        key = start.end() if start else -1
+        if start:
+            found.add(i)
+    return found
+
+
+def _step(lines: list[str], at: int) -> list[str]:
+    """The lines of the step that line `at` is in."""
+    first = at
+    while first > 0 and not (lines[first].lstrip().startswith("- ") and (first == at or _indent(lines[first]) < _indent(lines[at]))):
+        first -= 1
+    last = first + 1
+    while last < len(lines) and (not _strip_comment(lines[last]).strip() or _indent(lines[last]) > _indent(lines[first])):
+        last += 1
+    return lines[first:last]
+
+
 def lint_workflows(data: dict[str, Any]) -> dict[str, Any]:
     """Checks a script owns, so reviewer agents don't re-derive them.
 
@@ -408,8 +445,10 @@ def lint_workflows(data: dict[str, Any]) -> dict[str, Any]:
     Fails on: an action not pinned to a full commit SHA (local ./ actions excepted) or pinned without a `# vX`
     comment (Dependabot keeps it current), including flow-style steps and steps inside local composite actions; a
     docker:// action, `image:` (container, services) or `docker run|pull|create` image without a sha256 digest; a
-    workflow with no top-level `permissions:` or with write-all/read-all; and NUnit at major 4+ (Unity's NUnit is a
-    3.x fork)."""
+    workflow with no top-level `permissions:`, or with write-all/read-all anywhere; `pull_request_target`; text an
+    outsider can write (`github.event...`, `github.head_ref`) placed straight into a `run:` or `script:`; a checkout
+    that doesn't say whether to keep its credentials; and NUnit at major 4+ (Unity's NUnit is a 3.x fork).
+    It reads line by line, not as YAML, so unusual layouts can still get past it."""
     problems: list[str] = []
     files = [(p, t, True) for p, t in (data.get("workflows") or {}).items()]
     files += [(p, t, False) for p, t in (data.get("actions") or {}).items()]
@@ -421,8 +460,17 @@ def lint_workflows(data: dict[str, Any]) -> dict[str, Any]:
                 problems.append(f"{path}: no top-level 'permissions:' block (default the token to least privilege)")
             elif any(re.search(r"\b(?:write|read)-all\b", line) for line in top):
                 problems.append(f"{path}: top-level permissions must list scopes, not write-all/read-all")
+        scripts = _script_lines(lines)
         for n, line in enumerate(lines, 1):
             code = _strip_comment(line)
+            if is_workflow and ALL_SCOPES.search(code) and not line.startswith("permissions:"):
+                problems.append(f"{path}:{n}: permissions must list scopes, not write-all/read-all")
+            if is_workflow and UNTRUSTED_EVENT.search(code):
+                problems.append(f"{path}:{n}: pull_request_target gives a stranger's pull request the repo's token and secrets; use pull_request")
+            if n - 1 in scripts and UNTRUSTED_TEXT.search(line):  # the whole line: expressions in comments are filled in too
+                problems.append(f"{path}:{n}: text from outside goes straight into a script; pass it through env: instead")
+            if CHECKOUT.search(code) and not any(PERSIST.search(_strip_comment(part)) for part in _step(lines, n - 1)):
+                problems.append(f"{path}:{n}: checkout needs 'persist-credentials: false' (or true, if a later step has to push)")
             for m in USES.finditer(line):
                 ref, comment = m.group(1), m.group(3) or ""
                 if ref.startswith("./"):

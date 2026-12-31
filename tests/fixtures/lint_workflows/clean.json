@@ -2,7 +2,7 @@
   "description": "SHA pins with version comments, local actions, a digest-pinned docker image and top-level permissions pass. A versionless PackageReference with the version on a PackageVersion (central package management) passes.",
   "input": {
     "workflows": {
-      "ci.yml": "permissions:\n  contents: read\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  # v7.0.1\n      - uses: ./.github/actions/x\n      - uses: 'docker://rhysd/actionlint:1.7.12@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'\n      - run: docker run --rm img:1@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
+      "ci.yml": "permissions:\n  contents: read\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  # v7.0.1\n        with:\n          persist-credentials: false\n      - uses: ./.github/actions/x\n      - uses: 'docker://rhysd/actionlint:1.7.12@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'\n      - run: docker run --rm img:1@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
     },
     "projects": {
       "t.csproj": "<Project><ItemGroup><PackageReference Include=\"NUnit\" Version=\"3.14.0\" /></ItemGroup></Project>",
