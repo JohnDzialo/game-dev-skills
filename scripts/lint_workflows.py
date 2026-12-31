@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gamedev_process as rp  # noqa: E402
+import programs  # noqa: E402, F401 - programs start from PATH only
 
 
 def main() -> int:

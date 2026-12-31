@@ -107,7 +107,8 @@ The plugin also shortens long test and log output before Claude reads it. Failur
 ]
 ```
 
-`paths` decides when a quick run (`--fast`) includes the check. Commands run in order from the project's root. A leaked-secret
+`paths` decides when a quick run (`--fast`) includes the check. Commands run in order from the project's root. Programs are
+looked up on `PATH` only; to run one from the project, write its folder, as in `./build.cmd`. A leaked-secret
 check, a GitHub workflow check and a Unity `.meta` check are built in.
 
 ## Work on the plugin

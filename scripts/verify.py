@@ -17,7 +17,6 @@ import argparse
 import json
 import os
 import shlex
-import shutil
 import subprocess
 import sys
 import time
@@ -30,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "hooks")]
 import gamedev_process as rp  # noqa: E402
 from cap_output import cap  # noqa: E402
+from programs import find_program  # noqa: E402
 
 TAIL = 30
 TIMEOUT = 600
@@ -73,7 +73,7 @@ class Check:
 
 def resolve(command: list[str]) -> tuple[str, ...]:
     """`python` means the Python running this; other names are looked up, which also finds Windows .cmd tools."""
-    first = sys.executable if command[0] == "python" else shutil.which(command[0]) or command[0]
+    first = sys.executable if command[0] == "python" else find_program(command[0]) or command[0]
     return (first, *command[1:])
 
 

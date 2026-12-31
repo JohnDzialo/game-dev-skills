@@ -8,17 +8,17 @@ Requires the GitHub CLI, signed in (`gh auth login`). Run anywhere in the projec
 """
 from __future__ import annotations
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamedev_process import load_rules_or_exit  # noqa: E402
+from programs import find_program  # noqa: E402
 
 
 def main() -> int:
-    if shutil.which("gh") is None:
+    if find_program("gh") is None:
         print("GitHub CLI (gh) not found. Install it: https://cli.github.com", file=sys.stderr)
         return 1
     labels = load_rules_or_exit()["labels"]
