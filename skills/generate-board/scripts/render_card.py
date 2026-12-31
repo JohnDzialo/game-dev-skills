@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render one card's GitHub issue body (Markdown) from card JSON.
 
-Usage: python scripts/render_card.py card.json      (or - to read stdin)
+Usage: python skills/generate-board/scripts/render_card.py card.json      (or - to read stdin)
 Prints Markdown. Exit 2 = unreadable input."""
 from __future__ import annotations
 

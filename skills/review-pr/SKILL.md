@@ -26,6 +26,9 @@ Start the `gamedev:reviewer` agents in one message, so neither sees the other's 
 worktree or `git diff` command to read it with, the issue number, and `Full review` or `Focused review: physics`. Don't pass on your own
 opinion, the builder's report or the other review.
 
+If the user or another session asked for **no builds right now** (a measurement or a Unity run is going on), put those words in every
+agent's prompt. Reviewers then only read. The merge check waits until it is over.
+
 Plain docs that steer nothing (a README): read the diff yourself instead and post the full review.
 
 ## 3. Decide the findings
@@ -36,7 +39,7 @@ Check each critical in the code before you act on it. Then:
   that it isn't one.
 
 ## 4. Post
-One PR review per reviewer, on the reviewed commit, in the reviewer's own words plus your decision on each finding:
+One PR review per reviewer, on the reviewed commit, with the reviewer's whole report unchanged, then your decision on each finding:
 `gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input <file>` with `{"commit_id", "event": "COMMENT", "body"}`.
 The first line of the body is what the merge check reads:
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a change is one small PR inside its card's scope.
 
-Usage: git diff --numstat origin/main | python scripts/check_pr.py --files <path> [<path> ...] -
+Usage: git diff --numstat origin/main | python skills/work-card/scripts/check_pr.py --files <path> [<path> ...] -
 Output: JSON {"ok", "changed_lines", "limit", "over_limit", "out_of_scope", "binary_files"}.
 Exit 0 = ok, 1 = over the limit or out of scope, 2 = unreadable input."""
 from __future__ import annotations

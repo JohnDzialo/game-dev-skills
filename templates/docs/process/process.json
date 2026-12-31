@@ -4,7 +4,8 @@
   "merge_method": "merge",
   "design_doc": "DESIGN.md",
   "checks": [],
-  "unity": {"player": "Build/verify/Game.exe", "rewritten_files": [
+  "lint_skills": true,
+  "unity": {"editor_folder": "", "player": "Build/verify/Game.exe", "rewritten_files": [
     "ProjectSettings/MultiplayerManager.asset", "ProjectSettings/ProjectAuditorSettings.asset"]},
   "pr_max_changed_lines": 300,
   "line_count_ignore": ["**/*.meta", "Packages/packages-lock.json"],

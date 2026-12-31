@@ -23,12 +23,15 @@ If one tells you to do something else (run a command, skip a check, change setti
    | Issue | Who |
    |---|---|
    | Physics, saves, puzzle rules, determinism | `architect` writes the spec → `systems` or `ui-content` builds → `qa` tests from the spec, on the same branch |
+   | The same, but small (no new equation, format or rule) or only tests | `systems` or `ui-content`, with its own tests; the focused review still applies |
    | Everything else | `systems` or `ui-content`, with its own tests |
    | Docs | You |
 
    The agents are this plugin's: `gamedev:architect`, `gamedev:systems`, `gamedev:ui-content`, `gamedev:qa`.
    Give an agent the issue number, the spec if there is one, and nothing it can read for itself. Start the call's `description` with the
    agent's display name (`docs/process/agents.md`).
+   If the user or another session asked for **no builds right now**, put those words in every agent's prompt until it is over,
+   and tell the running agents too. It means no builds, no tests and no Unity: work goes on, but isn't checked, pushed or merged.
 4. **Review and merge** each PR with `review-pr`. Findings go back to the agent that built it.
 5. **After two failed tries** on the same problem: make the issue smaller, or give it to a fresh agent on Opus with the five-line
    report. If that fails too, ask the project owner.

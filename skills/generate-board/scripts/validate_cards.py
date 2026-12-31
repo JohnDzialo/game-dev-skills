@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a draft of board cards before anything is created on GitHub.
 
-Usage: python scripts/validate_cards.py draft.json      (or - to read stdin)
+Usage: python skills/generate-board/scripts/validate_cards.py draft.json      (or - to read stdin)
 Input: {"cards": [...], "done": ["M1-01", ...]}  - card fields: docs/process/card-template.md
 Output: JSON {"ok", "errors", "warnings"}. Exit 0 = ok, 1 = errors to fix, 2 = unreadable input."""
 from __future__ import annotations
