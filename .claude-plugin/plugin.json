@@ -1,6 +1,6 @@
 {
   "name": "gamedev",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A small game team for Unity projects on GitHub: plan issues, build them, review pull requests and merge only when the checks pass.",
   "author": { "name": "JohnDzialo", "url": "https://github.com/JohnDzialo" },
   "homepage": "https://github.com/JohnDzialo/game-dev-skills",
