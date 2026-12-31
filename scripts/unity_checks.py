@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamedev_process import find_repo_root, load_rules_or_exit  # noqa: E402
+import programs  # noqa: E402, F401 - programs start from PATH only
 
 STAYS_UP_SECONDS = 15
 UNITY_TIMEOUT = 1800  # per Unity run; the first import of a fresh worktree takes several minutes

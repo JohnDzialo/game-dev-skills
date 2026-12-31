@@ -22,6 +22,9 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import programs  # noqa: E402, F401 - programs start from PATH only
+
 # Relative to one uncached input token.
 WEIGHTS = {"input": 1.0, "write_5m": 1.25, "write_1h": 2.0, "read": 0.1, "output": 5.0}
 CARD = re.compile(r"\bM\d+-\d{2,3}\b")

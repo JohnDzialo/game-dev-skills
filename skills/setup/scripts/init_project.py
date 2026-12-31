@@ -8,6 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+import programs  # noqa: E402, F401 - programs start from PATH only
+
 TEMPLATES = Path(__file__).resolve().parents[3] / "templates"
 WORKTREES = ".claude/worktrees/"
 

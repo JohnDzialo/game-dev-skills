@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from gamedev_process import find_repo_root, load_rules, merge_blockers, path_matches, use_utf8_stdio  # noqa: E402
+import programs  # noqa: E402, F401 - programs start from PATH only
 
 MERGE_METHODS = ("merge", "squash", "rebase")
 TRUSTED_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
