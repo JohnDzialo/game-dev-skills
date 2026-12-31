@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 from gamedev_process import find_repo_root, load_rules, merge_blockers, path_matches, use_utf8_stdio  # noqa: E402
 
 MERGE_METHODS = ("merge", "squash", "rebase")
+TRUSTED_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
 FIELDS = "state,isDraft,isCrossRepository,baseRefName,headRefOid,labels,reviews"
 
 
@@ -32,6 +33,21 @@ def run(*cmd: str, cwd: Path | None = None) -> str:
 
 def fetch_pr(number: int) -> dict:
     return json.loads(run("gh", "pr", "view", str(number), "--json", FIELDS))
+
+
+def trusted_reviewers(pr: dict) -> set[str]:
+    """The PR's reviewers who may write to the repo. (A collaborator can be read-only, so ask for each one's permission.)"""
+    logins = {(r.get("author") or {}).get("login") for r in pr["reviews"]} - {None, ""}
+    return {login for login in logins
+            if run("gh", "api", f"repos/{{owner}}/{{repo}}/collaborators/{login}/permission", "--jq", ".permission").strip()
+            in ("admin", "write")}
+
+
+def blockers(number: int, files: list[str], reviewed_sha: str, rules: dict) -> list[str]:
+    pr = fetch_pr(number)
+    # First by association: an app's review can carry the same login as a person's.
+    pr["reviews"] = [r for r in pr["reviews"] if r.get("authorAssociation") in TRUSTED_ASSOCIATIONS]
+    return merge_blockers(pr, files, reviewed_sha, rules, trusted_reviewers(pr))
 
 
 def changed_files(number: int) -> list[str]:
@@ -96,7 +112,7 @@ def main() -> int:
         if method not in MERGE_METHODS:
             raise RuntimeError(f"merge_method in process.json must be one of {', '.join(MERGE_METHODS)}, not {method!r}")
         files = changed_files(args.pr)
-        reasons = merge_blockers(fetch_pr(args.pr), files, args.reviewed_sha, rules)
+        reasons = blockers(args.pr, files, args.reviewed_sha, rules)
         if not reasons and subprocess.run([sys.executable, str(HERE / "check_secrets.py"),
                                            f"origin/{base}..{args.reviewed_sha}"], cwd=root).returncode:
             reasons = ["the PR's commits may hold a credential: if it is real, change it, and never merge those commits"]
@@ -119,7 +135,7 @@ def main() -> int:
             if run("git", "rev-parse", f"origin/{base}").strip() != base_sha:
                 reasons = [f"{base} moved while the checks ran: run this again"]
             else:
-                reasons = merge_blockers(fetch_pr(args.pr), files, args.reviewed_sha, rules)
+                reasons = blockers(args.pr, files, args.reviewed_sha, rules)
     except (OSError, RuntimeError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         print(f"error: {getattr(exc, 'stderr', '') or exc!r}", file=sys.stderr)
         return 2
