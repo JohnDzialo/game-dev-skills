@@ -33,13 +33,39 @@ Then:
 (`winget install -e --id Microsoft.DotNet.SDK.10`), and [uv](https://docs.astral.sh/uv/) to run this plugin's own tests
 (`winget install -e --id astral-sh.uv`).
 
-**Only if you make your own art or sound:** the skills don't use these, so pick what you like. Free ones that work well with Unity:
-[Blender](https://www.blender.org) for 3D models (`winget install -e --id BlenderFoundation.Blender`; export to FBX, because Unity
-opens `.blend` files only on computers that have Blender), [Krita](https://krita.org) for drawing and textures
-(`winget install -e --id KDE.Krita`), and [Audacity](https://www.audacityteam.org) for sound
-(`winget install -e --id Audacity.Audacity`).
-
 On Linux everything works except the Unity build and tests.
+
+## Optional tools for art, sound and debugging
+
+The plugin runs without any of these. Install one when your game needs it. Except for REAPER and FMOD Studio, they are free and
+open source.
+
+| Tool | Good for | Install |
+|---|---|---|
+| **3D** | | |
+| [Blender](https://www.blender.org) | Models, rigs and animation. Export to FBX: Unity opens `.blend` files only on computers that have Blender | `winget install -e --id BlenderFoundation.Blender` |
+| **Images** | | |
+| [Krita](https://krita.org) | Drawing, concept art and painted textures | `winget install -e --id KDE.Krita` |
+| [GIMP](https://www.gimp.org) | Editing photos and textures | `winget install -e --id GIMP.GIMP.3` |
+| [Inkscape](https://inkscape.org) | Vector art: icons, logos and UI shapes | `winget install -e --id Inkscape.Inkscape` |
+| [ImageMagick](https://imagemagick.org) | Resizing and converting many images from the command line | `winget install -e --id ImageMagick.ImageMagick` |
+| **Sound** | | |
+| [Audacity](https://www.audacityteam.org) | Recording, trimming and cleaning up sounds | `winget install -e --id Audacity.Audacity` |
+| [REAPER](https://www.reaper.fm) | Music and many-track editing. Paid, with a free trial | `winget install -e --id Cockos.REAPER` |
+| [FMOD Studio](https://www.fmod.com) | Sound that reacts to the game. Unity's own audio is enough to start with. Check its license terms | From its website; needs an account |
+| **Video and debugging** | | |
+| [FFmpeg](https://ffmpeg.org) | Converting sound and video from the command line | `winget install -e --id Gyan.FFmpeg` |
+| [OBS Studio](https://obsproject.com) | Recording playtests and trailers | `winget install -e --id OBSProject.OBSStudio` |
+| [RenderDoc](https://renderdoc.org) | Finding out why a frame is drawn wrong or slowly | `winget install -e --id BaldurKarlsson.RenderDoc` |
+
+**Not sure?** Start with Blender for a 3D game or Krita for a 2D one, and add Audacity when you need sound.
+
+- **Claude can run some of them for you:** Blender (through Python scripts, without opening its window), ImageMagick and FFmpeg work
+  from the command line. If a command isn't found after installing, give Claude the program's full path.
+- **Large files:** keep models, textures and sound in [Git LFS](https://git-lfs.com). Git for Windows normally includes it; check
+  with `git lfs version`. Set it up before you commit the first large file.
+- **Downloaded or AI-made assets:** check each license and keep a note of it, because some require a credit in the game. Steam asks
+  you to disclose AI-made content that ships with your game.
 
 ## Install
 
